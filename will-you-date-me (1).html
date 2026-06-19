@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will You Date Me? 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #FAF7F2;
+    --pink-light: #FFE4EE;
+    --pink: #FF6B9D;
+    --pink-deep: #E8457A;
+    --red: #FF4365;
+    --gold: #D4AF37;
+    --gold-light: #F5E6A3;
+    --white-glass: rgba(255,255,255,0.72);
+    --shadow: 0 8px 32px rgba(232,69,122,0.13);
+    --shadow-lg: 0 16px 48px rgba(232,69,122,0.18);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ── FLOATING HEARTS BACKGROUND ── */
+  #heart-bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .bg-heart {
+    position: absolute;
+    font-size: 1.4rem;
+    opacity: 0;
+    animation: floatUp linear infinite;
+    user-select: none;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(100vh) rotate(0deg) scale(0.6); opacity: 0; }
+    10%  { opacity: 0.4; }
+    90%  { opacity: 0.2; }
+    100% { transform: translateY(-120px) rotate(30deg) scale(1.1); opacity: 0; }
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    flex-direction: column;
+    animation: fadeSlideIn 0.55s cubic-bezier(.4,0,.2,1);
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.98); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ── GLASSMORPHISM CARD ── */
+  .glass-card {
+    background: var(--white-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1.5px solid rgba(255,255,255,0.85);
+    border-radius: 28px;
+    box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.9);
+    padding: 2.5rem 2.2rem;
+    width: 100%;
+    max-width: 560px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(255,107,157,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .handwritten {
+    font-family: 'Dancing Script', cursive;
+    color: var(--pink-deep);
+    line-height: 1.2;
+  }
+  h1.handwritten { font-size: clamp(2.4rem, 7vw, 3.6rem); font-weight: 700; }
+  h2.handwritten { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 600; }
+
+  .subtitle {
+    color: #7a5c6e;
+    font-size: 0.97rem;
+    line-height: 1.6;
+    margin-top: 0.9rem;
+    font-weight: 500;
+  }
+  .stat-note {
+    background: linear-gradient(135deg, #fff0f6 0%, #fff9ec 100%);
+    border: 1px solid rgba(212,175,55,0.35);
+    border-radius: 14px;
+    padding: 0.85rem 1.1rem;
+    margin-top: 1.2rem;
+    font-size: 0.88rem;
+    color: #6b4c5a;
+    font-style: italic;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 0.85rem 2.2rem;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    width: 0; height: 0;
+    background: rgba(255,255,255,0.38);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    transition: width 0.45s ease, height 0.45s ease, opacity 0.45s ease;
+    opacity: 0;
+  }
+  .btn:active::after { width: 220px; height: 220px; opacity: 0; }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-yes {
+    background: linear-gradient(135deg, #ff6b9d 0%, #e8457a 100%);
+    color: #fff;
+    box-shadow: 0 6px 24px rgba(232,69,122,0.38), 0 2px 8px rgba(232,69,122,0.22);
+    animation: yesGlow 2.4s ease-in-out infinite;
+  }
+  .btn-yes:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 12px 32px rgba(232,69,122,0.48), 0 4px 12px rgba(232,69,122,0.28);
+  }
+  @keyframes yesGlow {
+    0%,100% { box-shadow: 0 6px 24px rgba(232,69,122,0.38), 0 2px 8px rgba(232,69,122,0.22); }
+    50%      { box-shadow: 0 8px 32px rgba(232,69,122,0.58), 0 4px 16px rgba(232,69,122,0.38), 0 0 0 6px rgba(255,107,157,0.14); }
+  }
+
+  .btn-no {
+    background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+    color: #888;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+    transition: transform 0.22s cubic-bezier(.36,.07,.19,.97), box-shadow 0.18s ease, filter 0.18s ease;
+  }
+  .btn-no:hover { filter: brightness(0.97); }
+
+  .btn-continue {
+    background: linear-gradient(135deg, #ff6b9d 0%, #c94a7b 100%);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(201,74,123,0.35);
+    margin-top: 1.4rem;
+    padding: 0.9rem 2.6rem;
+  }
+  .btn-continue:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 10px 28px rgba(201,74,123,0.45);
+  }
+  .btn-continue:disabled {
+    opacity: 0.45; cursor: not-allowed; transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+    min-height: 60px;
+    align-items: center;
+    position: relative;
+  }
+
+  /* ── NO BUTTON SPECIAL ── */
+  #btn-no {
+    position: relative;
+    transition: all 0.3s cubic-bezier(.36,.07,.19,.97);
+  }
+  #btn-no.shake {
+    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97);
+  }
+  @keyframes shake {
+    10%,90% { transform: translate3d(-2px,0,0); }
+    20%,80% { transform: translate3d(3px,0,0); }
+    30%,50%,70% { transform: translate3d(-4px,0,0); }
+    40%,60% { transform: translate3d(4px,0,0); }
+  }
+
+  .no-msg {
+    font-size: 0.92rem;
+    color: var(--pink-deep);
+    font-weight: 600;
+    min-height: 1.4em;
+    margin-top: 0.6rem;
+    text-align: center;
+    animation: fadeSlideIn 0.3s ease;
+  }
+  .universe-msg {
+    font-size: 1rem;
+    color: var(--pink-deep);
+    font-weight: 700;
+    margin-top: 0.8rem;
+    animation: fadeSlideIn 0.4s ease;
+  }
+
+  /* ── YES ESCALATION ── */
+  .btn-yes.level-1 { animation: yesGlow 2s ease-in-out infinite; transform: scale(1.06); }
+  .btn-yes.level-2 { animation: yesPulse 1.4s ease-in-out infinite; transform: scale(1.12); }
+  .btn-yes.level-3 { animation: yesBounce 0.9s ease-in-out infinite; transform: scale(1.18); }
+  .btn-yes.level-4 { animation: yesBounce 0.6s ease-in-out infinite; transform: scale(1.26); }
+  @keyframes yesPulse {
+    0%,100% { transform: scale(1.12); box-shadow: 0 8px 28px rgba(232,69,122,0.55); }
+    50%      { transform: scale(1.18); box-shadow: 0 14px 40px rgba(232,69,122,0.7), 0 0 0 10px rgba(255,107,157,0.18); }
+  }
+  @keyframes yesBounce {
+    0%,100% { transform: scale(1.18) translateY(0); }
+    50%      { transform: scale(1.22) translateY(-5px); }
+  }
+
+  /* ── SCREEN 1 DECORATIVE HEARTS ── */
+  .deco-hearts { font-size: 2rem; letter-spacing: 0.3rem; margin-bottom: 0.8rem; }
+
+  /* ── SCREEN 2: CALENDAR ── */
+  .calendar-wrap { margin-top: 1.4rem; }
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .cal-month {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.6rem;
+    color: var(--pink-deep);
+    font-weight: 600;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .cal-day-label {
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #c47a9a;
+    padding: 4px 0;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    color: #5a3d50;
+    border: 2px solid transparent;
+  }
+  .cal-day:hover {
+    background: #ffe4ee;
+    border-color: #ff9cc4;
+    transform: scale(1.1);
+  }
+  .cal-day.selected {
+    background: linear-gradient(135deg, #ff6b9d, #e8457a);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(232,69,122,0.45);
+    transform: scale(1.12);
+  }
+  .cal-day.empty { cursor: default; }
+  .cal-day.today { border-color: #ffd700; }
+  .cal-day.past  { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+
+  /* ── SCREEN 3: TIME SLOTS ── */
+  .time-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.8rem;
+    margin-top: 1.4rem;
+  }
+  .time-slot {
+    background: rgba(255,255,255,0.8);
+    border: 2px solid #f0c8d8;
+    border-radius: 16px;
+    padding: 1rem 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    font-weight: 700;
+    color: #7a4e66;
+    font-size: 1rem;
+  }
+  .time-slot .slot-icon { font-size: 1.4rem; display: block; margin-bottom: 0.3rem; }
+  .time-slot:hover {
+    border-color: #ff9cc4;
+    background: #fff5f9;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(232,69,122,0.18);
+  }
+  .time-slot.selected {
+    border-color: var(--pink-deep);
+    background: linear-gradient(135deg, #fff0f6, #ffe0ee);
+    box-shadow: 0 6px 20px rgba(232,69,122,0.25);
+    transform: translateY(-4px);
+    color: var(--pink-deep);
+  }
+
+  /* ── SCREEN 4: FOOD CARDS ── */
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.8rem;
+    margin-top: 1.4rem;
+  }
+  .food-card {
+    background: rgba(255,255,255,0.82);
+    border: 2px solid #f0c8d8;
+    border-radius: 18px;
+    padding: 1.1rem 0.5rem 0.9rem;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(.4,0,.2,1);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .food-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,107,157,0.07), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .food-card:hover { transform: translateY(-5px) rotate(-1deg); border-color: #ff9cc4; box-shadow: 0 10px 24px rgba(232,69,122,0.18); }
+  .food-card:hover::after { opacity: 1; }
+  .food-card.selected {
+    border-color: var(--pink-deep);
+    background: linear-gradient(135deg, #fff0f6, #ffe0ee);
+    transform: translateY(-5px) scale(1.04);
+    box-shadow: 0 10px 28px rgba(232,69,122,0.28);
+  }
+  .food-card .food-emoji { font-size: 2.2rem; display: block; margin-bottom: 0.4rem; }
+  .food-card .food-label { font-size: 0.8rem; font-weight: 700; color: #7a4e66; line-height: 1.3; }
+  .food-card.selected .food-label { color: var(--pink-deep); }
+  .check-badge {
+    position: absolute;
+    top: 6px; right: 6px;
+    background: var(--pink-deep);
+    color: #fff;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    font-size: 0.7rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+  .food-card.selected .check-badge { display: flex; }
+
+  /* ── SCREEN 5: CONFIRMATION ── */
+  .big-hearts { font-size: 3rem; animation: heartBeat 1.2s ease-in-out infinite; display: block; margin-bottom: 0.6rem; }
+  @keyframes heartBeat {
+    0%,100% { transform: scale(1); }
+    14%      { transform: scale(1.15); }
+    28%      { transform: scale(1); }
+    42%      { transform: scale(1.1); }
+    70%      { transform: scale(1); }
+  }
+
+  .summary-card {
+    background: linear-gradient(135deg, #fff0f6 0%, #fff9ec 100%);
+    border: 1.5px solid rgba(212,175,55,0.3);
+    border-radius: 18px;
+    padding: 1.4rem 1.6rem;
+    margin: 1.4rem 0;
+    text-align: left;
+  }
+  .summary-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0;
+    font-size: 0.97rem;
+    color: #5a3d50;
+    font-weight: 600;
+    border-bottom: 1px dashed rgba(212,175,55,0.25);
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .icon { font-size: 1.2rem; }
+  .summary-row .val  { color: var(--pink-deep); font-weight: 800; margin-left: auto; }
+
+  .funny-msgs { margin-top: 1.2rem; }
+  .funny-msg {
+    background: rgba(255,255,255,0.7);
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+    font-size: 0.87rem;
+    color: #7a4e66;
+    margin-bottom: 0.5rem;
+    border-left: 3px solid var(--pink);
+    text-align: left;
+    line-height: 1.5;
+    animation: fadeSlideIn 0.5s ease both;
+  }
+  .funny-msg:nth-child(2) { animation-delay: 0.15s; }
+  .funny-msg:nth-child(3) { animation-delay: 0.3s; }
+
+  /* ── CONFETTI ── */
+  #confetti-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    opacity: 0;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── HEART BURST ── */
+  .heart-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    font-size: 1.5rem;
+  }
+  .heart-burst span {
+    position: absolute;
+    opacity: 0;
+    animation: burstFly 0.9s ease-out forwards;
+  }
+  @keyframes burstFly {
+    0%   { transform: translate(0,0) scale(0.5); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(1.4); opacity: 0; }
+  }
+
+  /* ── FLOATING MINI HEARTS (screen 5) ── */
+  .float-mini {
+    position: fixed;
+    font-size: 1.2rem;
+    pointer-events: none;
+    z-index: 9997;
+    animation: miniFloat 2.5s ease-out forwards;
+  }
+  @keyframes miniFloat {
+    0%   { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-180px) scale(0.5); }
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 500px) {
+    .glass-card { padding: 1.8rem 1.3rem; border-radius: 20px; }
+    .food-grid { grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .food-card { padding: 0.8rem 0.3rem 0.7rem; }
+    .food-card .food-emoji { font-size: 1.8rem; }
+    .food-card .food-label { font-size: 0.7rem; }
+    .time-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* ── SCROLLABLE CARD ── */
+  .scrollable { max-height: 82vh; overflow-y: auto; }
+  .scrollable::-webkit-scrollbar { width: 4px; }
+  .scrollable::-webkit-scrollbar-thumb { background: #f0c8d8; border-radius: 4px; }
+
+  /* Progress dots */
+  .progress-dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 1.8rem;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #f0c8d8;
+    transition: all 0.3s ease;
+  }
+  .dot.active {
+    background: var(--pink-deep);
+    transform: scale(1.25);
+  }
+  .dot.done {
+    background: var(--pink);
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating heart background -->
+<div id="heart-bg"></div>
+<div id="confetti-container"></div>
+
+<!-- ═══════════════════ SCREEN 1 ═══════════════════ -->
+<div class="screen active" id="screen1">
+  <div class="glass-card scrollable">
+    <div class="deco-hearts">💕 ✨ 💖</div>
+    <h1 class="handwritten">Will You Date Me?</h1>
+
+    <p class="subtitle">❤️ <em>Will remember random details about you.</em></p>
+
+    <div class="stat-note">
+      "Finding someone who can discuss books, fitness, life goals, and memes in the same conversation is statistically rare." 📊
+    </div>
+
+    <div class="btn-row" id="btn-row1">
+      <button class="btn btn-yes" id="btn-yes" onclick="handleYes(this)">YES ❤️</button>
+      <button class="btn btn-no"  id="btn-no"  onclick="handleNo(this)">NO 😢</button>
+    </div>
+    <div class="no-msg" id="no-msg"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN 2 ═══════════════════ -->
+<div class="screen" id="screen2">
+  <div class="glass-card scrollable">
+    <div class="progress-dots">
+      <div class="dot active" id="d1"></div>
+      <div class="dot" id="d2"></div>
+      <div class="dot" id="d3"></div>
+    </div>
+    <h2 class="handwritten">Awesome! Pick Our Date ❤️</h2>
+    <p class="subtitle">Which day works best? Can't wait! 🗓️</p>
+
+    <div class="calendar-wrap">
+      <div class="cal-header">
+        <div class="cal-month">July 2026</div>
+        <div style="font-size:1.4rem;">🌸</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <button class="btn btn-continue" id="cal-continue" onclick="goToScreen3()" disabled>
+      Continue →
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN 3 ═══════════════════ -->
+<div class="screen" id="screen3">
+  <div class="glass-card">
+    <div class="progress-dots">
+      <div class="dot done" id="d1b"></div>
+      <div class="dot active" id="d2b"></div>
+      <div class="dot" id="d3b"></div>
+    </div>
+    <h2 class="handwritten">When should we meet? ⏰</h2>
+    <p class="subtitle">Pick a time that sounds perfect 🌟</p>
+
+    <div class="time-grid">
+      <div class="time-slot" onclick="selectTime(this,'11:00 AM')">
+        <span class="slot-icon">☀️</span>11:00 AM<br><small style="font-weight:500;color:#b07090;font-size:0.74rem">Morning vibes</small>
+      </div>
+      <div class="time-slot" onclick="selectTime(this,'1:00 PM')">
+        <span class="slot-icon">🌤️</span>1:00 PM<br><small style="font-weight:500;color:#b07090;font-size:0.74rem">Lunch date</small>
+      </div>
+      <div class="time-slot" onclick="selectTime(this,'3:00 PM')">
+        <span class="slot-icon">🌸</span>3:00 PM<br><small style="font-weight:500;color:#b07090;font-size:0.74rem">Afternoon fun</small>
+      </div>
+      <div class="time-slot" onclick="selectTime(this,'5:00 PM')">
+        <span class="slot-icon">🌇</span>5:00 PM<br><small style="font-weight:500;color:#b07090;font-size:0.74rem">Golden hour</small>
+      </div>
+      <div class="time-slot" onclick="selectTime(this,'7:00 PM')">
+        <span class="slot-icon">🌙</span>7:00 PM<br><small style="font-weight:500;color:#b07090;font-size:0.74rem">Evening magic</small>
+      </div>
+    </div>
+
+    <button class="btn btn-continue" id="time-continue" onclick="goToScreen4()" disabled>
+      Continue →
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN 4 ═══════════════════ -->
+<div class="screen" id="screen4">
+  <div class="glass-card scrollable">
+    <div class="progress-dots">
+      <div class="dot done" id="d1c"></div>
+      <div class="dot done" id="d2c"></div>
+      <div class="dot active" id="d3c"></div>
+    </div>
+    <h2 class="handwritten">Most Important Question 🍽️</h2>
+    <p class="subtitle">What shall we eat? This is serious business 😄</p>
+
+    <div class="food-grid">
+      <div class="food-card" onclick="selectFood(this,'🍕 Pizza')">
+        <div class="check-badge">✓</div>
+        <span class="food-emoji">🍕</span>
+        <span class="food-label">Pizza</span>
+      </div>
+      <div class="food-card" onclick="selectFood(this,'🍝 Pasta')">
+        <div class="check-badge">✓</div>
+        <span class="food-emoji">🍝</span>
+        <span class="food-label">Pasta</span>
+      </div>
+      <div class="food-card" onclick="selectFood(this,'🍔 Burgers')">
+        <div class="check-badge">✓</div>
+        <span class="food-emoji">🍔</span>
+        <span class="food-label">Burgers</span>
+      </div>
+      <div class="food-card" onclick="selectFood(this,'☕ Coffee & Dessert')">
+        <div class="check-badge">✓</div>
+        <span class="food-emoji">☕</span>
+        <span class="food-label">Coffee &amp; Dessert</span>
+      </div>
+      <div class="food-card" onclick="selectFood(this,'🍣 Sushi')">
+        <div class="check-badge">✓</div>
+        <span class="food-emoji">🍣</span>
+        <span class="food-label">Sushi</span>
+      </div>
+      <div class="food-card" onclick="selectFood(this,'🥗 Healthy Café')">
+        <div class="check-badge">✓</div>
+        <span class="food-emoji">🥗</span>
+        <span class="food-label">Healthy Café</span>
+      </div>
+      <div class="food-card" onclick="selectFood(this,'🧇 Waffles & Shakes')">
+        <div class="check-badge">✓</div>
+        <span class="food-emoji">🧇</span>
+        <span class="food-label">Waffles &amp; Shakes</span>
+      </div>
+      <div class="food-card" onclick="selectFood(this,'🍰 Cake & Sweets')">
+        <div class="check-badge">✓</div>
+        <span class="food-emoji">🍰</span>
+        <span class="food-label">Cake &amp; Sweets</span>
+      </div>
+    </div>
+
+    <button class="btn btn-continue" id="food-continue" onclick="goToScreen5()" disabled>
+      Continue →
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN 5 ═══════════════════ -->
+<div class="screen" id="screen5">
+  <div class="glass-card scrollable">
+    <span class="big-hearts">❤️❤️❤️</span>
+    <h2 class="handwritten" style="font-size:clamp(2.2rem,7vw,3rem);">It's a Date!</h2>
+    <p class="subtitle" style="margin-top:0.4rem;">This is going to be absolutely wonderful 🌟</p>
+
+    <div class="summary-card">
+      <div class="summary-row">
+        <span class="icon">📅</span>
+        <span>Date</span>
+        <span class="val" id="sum-date">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="icon">⏰</span>
+        <span>Time</span>
+        <span class="val" id="sum-time">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="icon">🍽️</span>
+        <span>Food</span>
+        <span class="val" id="sum-food">—</span>
+      </div>
+    </div>
+
+    <div class="funny-msgs">
+      <div class="funny-msg">✨ Warning: this date may result in extreme happiness, uncontrollable laughter, and future plans!</div>
+      <div class="funny-msg">📚 Side effects include: book recommendations, gym motivation speeches, and very deep 3 AM conversations.</div>
+      <div class="funny-msg">💫 The universe had this planned all along — you just took the scenic route to YES! 😄</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let noClickCount = 0;
+let selectedDate = null;
+let selectedTime = null;
+let selectedFood = null;
+
+const noMessages = [
+  'Think again 😏',
+  'Are you absolutely sure? 🤔',
+  'You might be missing out on free book recommendations 📚',
+  'Gym membership not included but motivation is 💪',
+  'This feels like the wrong decision 😭'
+];
+
+// ── BACKGROUND HEARTS ──
+(function spawnBgHearts() {
+  const container = document.getElementById('heart-bg');
+  const emojis = ['❤️','💕','💖','💗','💓','🌸','✨','💝'];
+  for (let i = 0; i < 22; i++) {
+    const h = document.createElement('div');
+    h.className = 'bg-heart';
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.animationDuration = (7 + Math.random() * 10) + 's';
+    h.style.animationDelay = (Math.random() * 12) + 's';
+    h.style.fontSize = (0.8 + Math.random() * 1.2) + 'rem';
+    container.appendChild(h);
+  }
+})();
+
+// ── CONFETTI ──
+function launchConfetti() {
+  const container = document.getElementById('confetti-container');
+  const colors = ['#FF6B9D','#FFD700','#FF4365','#C94A7B','#FFF0F6','#FFB347','#98FF98','#87CEEB'];
+  const shapes = ['circle','square','triangle'];
+  for (let i = 0; i < 90; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    const size = 7 + Math.random() * 8;
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      top:0;
+      width:${size}px;
+      height:${size}px;
+      background:${color};
+      border-radius:${shape==='circle'?'50%':shape==='square'?'2px':'0'};
+      animation-duration:${1.2+Math.random()*1.8}s;
+      animation-delay:${Math.random()*0.6}s;
+      ${shape==='triangle'?`width:0;height:0;background:none;border-left:${size/2}px solid transparent;border-right:${size/2}px solid transparent;border-bottom:${size}px solid ${color};`:''}
+    `;
+    container.appendChild(p);
+  }
+  setTimeout(() => container.innerHTML = '', 3200);
+}
+
+// ── HEART BURST ──
+function heartBurst(x, y) {
+  const container = document.getElementById('confetti-container');
+  const hearts = ['❤️','💕','💖','💗','✨','🌸'];
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement('div');
+    b.className = 'heart-burst';
+    b.style.left = x + 'px';
+    b.style.top  = y + 'px';
+    const angle = (i / 14) * 360;
+    const dist  = 80 + Math.random() * 60;
+    const rad   = angle * Math.PI / 180;
+    const tx    = Math.cos(rad) * dist;
+    const ty    = Math.sin(rad) * dist;
+    const span  = document.createElement('span');
+    span.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    span.style.cssText = `
+      --tx:${tx}px; --ty:${ty}px;
+      animation-duration:${0.7+Math.random()*0.4}s;
+      animation-delay:${Math.random()*0.15}s;
+      font-size:${1+Math.random()*0.8}rem;
+    `;
+    b.appendChild(span);
+    container.appendChild(b);
+    setTimeout(() => b.remove(), 1400);
+  }
+}
+
+// ── MINI FLOAT HEARTS (Screen 5) ──
+function spawnFloatingHearts() {
+  const hearts = ['❤️','💖','💕','✨','🌸'];
+  for (let i = 0; i < 18; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'float-mini';
+      h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      h.style.left   = (10 + Math.random() * 80) + 'vw';
+      h.style.bottom = (5 + Math.random() * 20) + 'vh';
+      h.style.animationDuration = (2 + Math.random() * 1.5) + 's';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 3000);
+    }, i * 180);
+  }
+}
+
+// ── SCREEN TRANSITION ──
+function goToScreen(from, to) {
+  document.getElementById('screen' + from).classList.remove('active');
+  setTimeout(() => {
+    document.getElementById('screen' + to).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 50);
+}
+
+// ── YES HANDLER ──
+function handleYes(btn) {
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top  + rect.height / 2;
+  heartBurst(cx, cy);
+  launchConfetti();
+  btn.style.transform = 'scale(1.3)';
+  btn.style.transition = 'transform 0.3s ease';
+  setTimeout(() => goToScreen(1, 2), 500);
+}
+
+// ── NO HANDLER ──
+function handleNo(btn) {
+  noClickCount++;
+  const yesBtn = document.getElementById('btn-yes');
+  const msgEl  = document.getElementById('no-msg');
+
+  // Show message
+  if (noClickCount <= 5) {
+    msgEl.style.animation = 'none';
+    msgEl.offsetHeight; // reflow
+    msgEl.style.animation = '';
+    msgEl.textContent = noMessages[noClickCount - 1];
+  }
+
+  // Shake
+  btn.classList.remove('shake');
+  void btn.offsetWidth;
+  btn.classList.add('shake');
+
+  // YES escalation
+  yesBtn.className = 'btn btn-yes';
+  if (noClickCount >= 1) yesBtn.classList.add('level-' + Math.min(noClickCount, 4));
+
+  // Move NO button away
+  if (noClickCount < 5) {
+    const vw = Math.max(window.innerWidth, 320);
+    const vh = Math.max(window.innerHeight, 480);
+    const maxX = Math.min(180, vw * 0.22);
+    const maxY = Math.min(100, vh * 0.14);
+    const randX = (Math.random() - 0.5) * 2 * maxX;
+    const randY = (Math.random() - 0.5) * 2 * maxY;
+    btn.style.transition = 'transform 0.35s cubic-bezier(.36,.07,.19,.97)';
+    btn.style.transform  = `translate(${randX}px, ${randY}px)`;
+  }
+
+  // 5th click — disappear + universe message
+  if (noClickCount >= 5) {
+    btn.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    btn.style.opacity = '0';
+    btn.style.transform = 'scale(0) rotate(45deg)';
+    btn.style.pointerEvents = 'none';
+
+    setTimeout(() => {
+      btn.style.display = 'none';
+      msgEl.innerHTML = '<div class="universe-msg">The universe has spoken. Your only option is YES ❤️</div>';
+      yesBtn.style.animation = 'yesBounce 0.55s ease-in-out infinite';
+      yesBtn.style.transform = 'scale(1.35)';
+    }, 500);
+  }
+}
+
+// ── CALENDAR ──
+(function buildCalendar() {
+  const grid = document.getElementById('cal-grid');
+  const days = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  days.forEach(d => {
+    const lbl = document.createElement('div');
+    lbl.className = 'cal-day-label';
+    lbl.textContent = d;
+    grid.appendChild(lbl);
+  });
+
+  // July 2026: starts on Wednesday (3), 31 days
+  const firstDay = 3;
+  const totalDays = 31;
+  const today = new Date();
+
+  // Empty cells
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'cal-day empty';
+    grid.appendChild(empty);
+  }
+
+  for (let d = 1; d <= totalDays; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-day';
+    cell.textContent = d;
+
+    // Mark past only if today is in July 2026
+    const cellDate = new Date(2026, 6, d);
+    if (cellDate < new Date(today.getFullYear(), today.getMonth(), today.getDate()) &&
+        today.getFullYear() === 2026 && today.getMonth() === 6) {
+      cell.classList.add('past');
+    }
+
+    cell.addEventListener('click', function() {
+      if (this.classList.contains('past')) return;
+      document.querySelectorAll('.cal-day.selected').forEach(el => el.classList.remove('selected'));
+      this.classList.add('selected');
+      selectedDate = 'July ' + d + ', 2026';
+      document.getElementById('cal-continue').disabled = false;
+    });
+
+    grid.appendChild(cell);
+  }
+})();
+
+function goToScreen3() {
+  if (!selectedDate) return;
+  goToScreen(2, 3);
+}
+
+// ── TIME SELECTION ──
+function selectTime(el, time) {
+  document.querySelectorAll('.time-slot.selected').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTime = time;
+  document.getElementById('time-continue').disabled = false;
+}
+
+function goToScreen4() {
+  if (!selectedTime) return;
+  goToScreen(3, 4);
+}
+
+// ── FOOD SELECTION ──
+function selectFood(el, food) {
+  document.querySelectorAll('.food-card.selected').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedFood = food;
+  document.getElementById('food-continue').disabled = false;
+}
+
+function goToScreen5() {
+  if (!selectedFood) return;
+
+  document.getElementById('sum-date').textContent = selectedDate || '—';
+  document.getElementById('sum-time').textContent = selectedTime || '—';
+  document.getElementById('sum-food').textContent = selectedFood || '—';
+
+  goToScreen(4, 5);
+  launchConfetti();
+  setTimeout(spawnFloatingHearts, 400);
+  setTimeout(launchConfetti, 900);
+}
+</script>
+</body>
+</html>
